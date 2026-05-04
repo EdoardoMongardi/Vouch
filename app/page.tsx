@@ -24,34 +24,56 @@ export default function Home() {
 
   async function runVouch() {
     setRunning(true);
-    const previousRanking = results?.map((r) => r.candidate.id);
-    const res = await fetch("/api/run-vouch", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ persona, previousRanking }),
-    });
-    const data = await res.json();
-    setResults(data.topThree);
-    saveLastRound(data.topThree);
-    setRunning(false);
+    try {
+      const previousRanking = results?.map((r) => r.candidate.id);
+      const res = await fetch("/api/run-vouch", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ persona, previousRanking }),
+      });
+      if (!res.ok) {
+        console.error("run-vouch failed:", res.status, await res.text());
+        return;
+      }
+      const data = await res.json();
+      if (Array.isArray(data?.topThree)) {
+        setResults(data.topThree);
+        saveLastRound(data.topThree);
+      }
+    } catch (err) {
+      console.error("run-vouch threw:", err);
+    } finally {
+      setRunning(false);
+    }
   }
 
   async function submitPick(why: string) {
     if (!pickingName) return;
-    const res = await fetch("/api/pick", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ persona, pickedCandidateName: pickingName, whyAnswer: why }),
-    });
-    const data = await res.json();
-    if (data.persona) {
-      setPersona(data.persona);
-      savePersona(data.persona);
+    try {
+      const res = await fetch("/api/pick", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ persona, pickedCandidateName: pickingName, whyAnswer: why }),
+      });
+      if (!res.ok) {
+        console.error("pick failed:", res.status, await res.text());
+        setPickReply("hm — couldn't tell your Vouch this time. try again?");
+        return;
+      }
+      const data = await res.json();
+      if (data.persona) {
+        setPersona(data.persona);
+        savePersona(data.persona);
+      }
+      setPickReply(data.reply ?? null);
+    } catch (err) {
+      console.error("pick threw:", err);
+      setPickReply("hm — couldn't tell your Vouch this time. try again?");
+    } finally {
+      setPickingName(null);
+      setOpened(null);
+      setTimeout(() => setPickReply(null), 4500);
     }
-    setPickReply(data.reply ?? null);
-    setPickingName(null);
-    setOpened(null);
-    setTimeout(() => setPickReply(null), 4500);
   }
 
   return (

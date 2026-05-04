@@ -1,4 +1,4 @@
-import { NextRequest } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 import { anthropic, SONNET } from "@/lib/anthropic";
 import { buildTrainerSystemPrompt } from "@/lib/agents/trainer";
 import type { Persona } from "@/lib/types";
@@ -16,11 +16,11 @@ export async function POST(req: NextRequest) {
   try {
     body = (await req.json()) as Body;
   } catch {
-    return new Response("Bad Request: invalid JSON", { status: 400 });
+    return NextResponse.json({ error: "Bad Request: invalid JSON" }, { status: 400 });
   }
 
   if (!body?.persona || typeof body.userMessage !== "string" || !Array.isArray(body.history)) {
-    return new Response("Bad Request: missing persona, userMessage, or history", { status: 400 });
+    return NextResponse.json({ error: "Bad Request: missing persona, userMessage, or history" }, { status: 400 });
   }
 
   const messages = [
@@ -53,6 +53,7 @@ export async function POST(req: NextRequest) {
     },
   });
 
+  // bare Response (not NextResponse) — required for streaming bodies
   return new Response(readable, {
     headers: { "Content-Type": "text/plain; charset=utf-8" },
   });
