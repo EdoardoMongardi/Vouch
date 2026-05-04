@@ -13,7 +13,7 @@ export async function POST(req: NextRequest) {
   const body = (await req.json()) as Body;
   const userPersona = body.persona;
 
-  const results = await Promise.all(
+  const settled = await Promise.allSettled(
     candidatePersonas.map(async (cand) => {
       const transcript = await runConversation(userPersona, cand, 6);
       const scores = await judge(transcript, userPersona, cand);
@@ -21,6 +21,16 @@ export async function POST(req: NextRequest) {
       return { candidate: cand, transcript, scores, composite };
     })
   );
+
+  const results = settled.flatMap((s) => {
+    if (s.status === "fulfilled") return [s.value];
+    console.error("run-vouch branch failed:", s.reason);
+    return [];
+  });
+
+  if (results.length === 0) {
+    return NextResponse.json({ error: "all branches failed" }, { status: 502 });
+  }
 
   results.sort((a, b) => b.composite - a.composite);
   const topThree = results.slice(0, 3);
