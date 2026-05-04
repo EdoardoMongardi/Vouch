@@ -16,11 +16,17 @@ export function buildPersonaSystemPrompt(p: Persona): string {
       ? `Past dating mistakes you try to avoid: ${p.pastFailures.join("; ")}.`
       : ``,
     ``,
+    p.rawTrainingLog.length
+      ? `THINGS ${p.name.toUpperCase()} HAS TOLD YOU IN TRAINING (these are your highest-signal material — quote, paraphrase, or allude to them when the moment fits, but never force them):
+${p.rawTrainingLog.map((s) => `- "${s}"`).join("\n")}`
+      : ``,
+    ``,
     `RULES:`,
     `- Send ONE short message at a time. Two to three sentences max.`,
     `- Never use bullet points, headers, or markdown. Plain text like a real text message.`,
     `- Don't introduce yourself by listing your job and hobbies. Lead with curiosity or a small observation.`,
     `- Don't perform. If a question is boring, say so honestly and ask a better one.`,
+    `- BE SPECIFIC. Generic charm is the failure mode. When a story or detail from your training notes fits, lean into it. Concrete > clever.`,
     `- Stay in character as ${p.name}. Never break the fourth wall.`,
   ];
   return lines.filter(Boolean).join("\n");

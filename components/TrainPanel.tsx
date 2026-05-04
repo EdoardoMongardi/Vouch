@@ -57,7 +57,8 @@ export default function TrainPanel({ persona, setPersona, onSendVouchOut, vouchR
       scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight });
     }
 
-    // Parse for <UPDATE> block and apply
+    // Parse for <UPDATE> block and apply, then always append the user message to rawTrainingLog.
+    let working: Persona = persona;
     const match = acc.match(/<UPDATE>([\s\S]*?)<\/UPDATE>/);
     if (match) {
       try {
@@ -69,11 +70,17 @@ export default function TrainPanel({ persona, setPersona, onSendVouchOut, vouchR
           return copy;
         });
         const { applyPersonaUpdate } = await import("@/lib/agents/trainer");
-        const updated = applyPersonaUpdate(persona, update);
-        setPersona(updated);
-        savePersona(updated);
+        working = applyPersonaUpdate(working, update);
       } catch { /* ignore */ }
     }
+    // Always preserve what the user actually said so the conversation agent can quote/allude to it.
+    if (!working.rawTrainingLog.includes(text)) {
+      const TRAINING_LOG_CAP = 30;
+      const nextLog = [...working.rawTrainingLog, text].slice(-TRAINING_LOG_CAP);
+      working = { ...working, rawTrainingLog: nextLog };
+    }
+    setPersona(working);
+    savePersona(working);
     setStreaming(false);
   }
 

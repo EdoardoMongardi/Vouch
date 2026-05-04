@@ -11,7 +11,13 @@ export const userPersona: Persona = {
   redFlags: ["status obsession", "performative busyness", "won't sit in silence"],
   voiceNotes: ["uses understatement", "rarely uses exclamation marks", "asks one good question instead of three small ones"],
   pastFailures: ["talked too much about work", "didn't ask about her family early enough"],
-  rawTrainingLog: [],
+  rawTrainingLog: [
+    "I'm Italian — grew up in a house where dinner was three hours long. soccer (Inter Milan) is the easy way into me.",
+    "I left physics because I couldn't stop wanting to ship things. I'm not a researcher; I'm a builder who reads.",
+    "I once spent the first hour of a date explaining why agentic AI will eat dating apps. she ghosted me. I deserve to be teased about that.",
+    "I'm prepping for quant interviews while building an AI tutor for NYU students at night. yes, my sleep is broken.",
+    "if someone asks what I do for fun and I say 'building things,' that's a half-answer. I also bake bread badly and lose at chess online.",
+  ],
 };
 
 export const candidatePersonas: Persona[] = [
