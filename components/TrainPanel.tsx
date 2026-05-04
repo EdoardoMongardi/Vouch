@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import type { Persona } from "@/lib/types";
 import { savePersona } from "@/lib/store";
 import PersonaCard from "@/components/PersonaCard";
+import { useSpeechRecognition } from "@/lib/useSpeechRecognition";
 
 type ChatMsg = { role: "user" | "assistant"; content: string };
 
@@ -28,9 +29,19 @@ export default function TrainPanel({ persona, setPersona, onSendVouchOut, vouchR
     { role: "assistant", content: "yo — what actually happened today? a meeting that went weird, a small win, a story from class, anything you'd tell a friend over a beer. tell me one thing and I'll find a way to bring it up when it fits." },
   ]);
   const [input, setInput] = useState("");
+  const [interim, setInterim] = useState("");
   const [streaming, setStreaming] = useState(false);
   const scrollRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+
+  const { supported: voiceSupported, listening, error: voiceError, toggle: toggleVoice } =
+    useSpeechRecognition({
+      onFinalText: (text) => {
+        setInput((prev) => (prev ? `${prev.trimEnd()} ${text}` : text));
+        setInterim("");
+      },
+      onInterimText: setInterim,
+    });
 
   useEffect(() => {
     scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight, behavior: "smooth" });
@@ -136,15 +147,51 @@ export default function TrainPanel({ persona, setPersona, onSendVouchOut, vouchR
 
         <div className="flex-shrink-0 border-t border-border p-4 bg-card/80">
           <div className="flex gap-2">
-            <input
-              ref={inputRef}
-              value={input}
-              onChange={(e) => setInput(e.target.value)}
-              onKeyDown={(e) => e.key === "Enter" && !e.shiftKey && send()}
-              disabled={streaming}
-              placeholder="tell your Vouch something it should know"
-              className="flex-1 bg-ink border border-border rounded-lg px-4 py-2.5 text-sm placeholder:text-muted focus:outline-none focus:border-paper/30 focus:bg-ink/80 disabled:opacity-50 transition-colors"
-            />
+            <div className="relative flex-1">
+              <input
+                ref={inputRef}
+                value={listening && interim ? `${input}${input ? " " : ""}${interim}` : input}
+                onChange={(e) => setInput(e.target.value)}
+                onKeyDown={(e) => e.key === "Enter" && !e.shiftKey && send()}
+                disabled={streaming}
+                placeholder={listening ? "listening… speak naturally" : "tell your Vouch something it should know"}
+                className={`w-full bg-ink border rounded-lg px-4 py-2.5 text-sm placeholder:text-muted focus:outline-none focus:bg-ink/80 disabled:opacity-50 transition-colors ${
+                  listening ? "border-accent/60 pr-9" : "border-border focus:border-paper/30"
+                }`}
+              />
+              {listening && (
+                <span className="absolute right-3 top-1/2 -translate-y-1/2 flex items-center gap-1.5 pointer-events-none">
+                  <span className="w-1.5 h-1.5 rounded-full bg-accent animate-pulse-dot" style={{ animationDelay: "0ms" }} />
+                  <span className="w-1.5 h-1.5 rounded-full bg-accent animate-pulse-dot" style={{ animationDelay: "200ms" }} />
+                  <span className="w-1.5 h-1.5 rounded-full bg-accent animate-pulse-dot" style={{ animationDelay: "400ms" }} />
+                </span>
+              )}
+            </div>
+            {voiceSupported && (
+              <button
+                onClick={toggleVoice}
+                disabled={streaming}
+                title={listening ? "stop dictation" : voiceError || "dictate with voice"}
+                aria-label={listening ? "stop voice input" : "start voice input"}
+                className={`px-3 py-2.5 rounded-lg text-sm transition-all border active:scale-[0.96] disabled:opacity-40 disabled:cursor-not-allowed ${
+                  listening
+                    ? "bg-accent/15 border-accent text-accent shadow-lg shadow-accent/20"
+                    : "bg-ink border-border text-paper/70 hover:text-paper hover:border-paper/30"
+                }`}
+              >
+                {listening ? (
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                    <rect x="6" y="6" width="12" height="12" rx="2" />
+                  </svg>
+                ) : (
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <rect x="9" y="2" width="6" height="12" rx="3" />
+                    <path d="M5 10v2a7 7 0 0 0 14 0v-2" />
+                    <line x1="12" y1="19" x2="12" y2="22" />
+                  </svg>
+                )}
+              </button>
+            )}
             <button
               onClick={send}
               disabled={streaming || !input.trim()}
