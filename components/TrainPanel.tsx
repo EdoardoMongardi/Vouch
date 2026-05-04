@@ -15,7 +15,7 @@ type Props = {
 
 export default function TrainPanel({ persona, setPersona, onSendVouchOut, vouchRunning }: Props) {
   const [history, setHistory] = useState<ChatMsg[]>([
-    { role: "assistant", content: "yo. before I head out this week — what's something you're tired of explaining to dates? I'll dodge it." },
+    { role: "assistant", content: "yo — what actually happened today? a meeting that went weird, a small win, a story from class, anything you'd tell a friend over a beer. tell me one thing and I'll find a way to bring it up when it fits." },
   ]);
   const [input, setInput] = useState("");
   const [streaming, setStreaming] = useState(false);
