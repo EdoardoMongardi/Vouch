@@ -272,7 +272,7 @@ export type RoundResult = {
 
 export type PersonaUpdate = {
   field: keyof Persona;
-  added?: string;
+  added: string;
   note: string;
 };
 ```
@@ -864,7 +864,7 @@ const LIST_FIELDS = new Set<keyof Persona>([
 ]);
 
 export function applyPersonaUpdate(p: Persona, u: PersonaUpdate): Persona {
-  if (!LIST_FIELDS.has(u.field) || !u.added) return { ...p };
+  if (!LIST_FIELDS.has(u.field)) return { ...p };
   const current = p[u.field] as string[];
   if (current.includes(u.added)) return { ...p };
   return { ...p, [u.field]: [...current, u.added] } as Persona;

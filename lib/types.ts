@@ -32,6 +32,6 @@ export type RoundResult = {
 
 export type PersonaUpdate = {
   field: keyof Persona;
-  added?: string;
+  added: string;
   note: string;
 };
