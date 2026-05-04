@@ -77,18 +77,25 @@ export default function Home() {
   }
 
   return (
-    <main className="min-h-screen p-6 max-w-7xl mx-auto">
-      <header className="flex items-baseline justify-between mb-6">
-        <div>
-          <h1 className="text-3xl font-bold tracking-tight">Vouch</h1>
-          <p className="text-sm text-muted">your agent goes out into the world for you</p>
+    <main className="h-screen flex flex-col p-4 sm:p-6 max-w-[1400px] mx-auto">
+      <header className="flex-shrink-0 flex items-start justify-between mb-5 gap-4">
+        <div className="min-w-0">
+          <div className="flex items-baseline gap-3">
+            <h1 className="text-3xl sm:text-4xl font-bold tracking-tight bg-gradient-to-br from-paper to-paper/60 bg-clip-text text-transparent">
+              Vouch
+            </h1>
+            <span className="text-[10px] uppercase tracking-[0.18em] text-accent/80 font-medium hidden sm:inline">
+              v1 · demo
+            </span>
+          </div>
+          <p className="text-sm text-muted mt-1">your agent goes out into the world for you.</p>
         </div>
-        <div className="hidden md:block max-w-sm">
+        <div className="hidden md:block w-full max-w-sm">
           <BroNotificationMock />
         </div>
       </header>
 
-      <div className="grid grid-cols-1 lg:grid-cols-[3fr_2fr] gap-6 h-[calc(100vh-180px)]">
+      <div className="flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-[3fr_2fr] gap-5">
         <TrainPanel
           persona={persona}
           setPersona={setPersona}
@@ -96,7 +103,7 @@ export default function Home() {
           vouchRunning={running}
         />
 
-        <div className="overflow-y-auto">
+        <div className="min-h-0 overflow-y-auto pr-1 -mr-1">
           {results ? (
             <RevealScreen
               results={results}
@@ -105,12 +112,14 @@ export default function Home() {
               rerunRunning={running}
             />
           ) : (
-            <div className="bg-card border border-border rounded-2xl p-8 h-full flex items-center justify-center">
-              <div className="text-center max-w-sm">
-                <p className="text-paper/80 mb-2">your Vouch hasn't gone out yet.</p>
-                <p className="text-sm text-muted">
-                  train it on the left. when you're ready, hit "send my Vouch out" and it'll meet 5
-                  candidates this round.
+            <div className="bg-card border border-border border-dashed rounded-2xl p-8 h-full flex items-center justify-center shadow-2xl shadow-black/40">
+              <div className="text-center max-w-sm space-y-3">
+                <div className="text-3xl mb-2 opacity-60">○</div>
+                <p className="text-paper/85 font-medium">your Vouch hasn't gone out yet.</p>
+                <p className="text-sm text-muted leading-relaxed">
+                  train it on the left — tell it one thing about today. when you're ready, hit
+                  <span className="text-accent font-medium"> send my Vouch out </span>
+                  and it'll meet 5 candidates this round.
                 </p>
               </div>
             </div>
@@ -136,9 +145,11 @@ export default function Home() {
       )}
 
       {pickReply && (
-        <div className="fixed bottom-6 right-6 bg-card border border-accent rounded-xl p-4 max-w-sm z-40">
-          <div className="text-xs text-accent uppercase tracking-wider mb-1">your Vouch</div>
-          <p className="text-sm text-paper">{pickReply}</p>
+        <div className="fixed bottom-6 right-6 bg-card border border-accent/40 rounded-xl p-4 max-w-sm z-40 shadow-2xl shadow-accent/20 animate-slide-up">
+          <div className="text-[10px] uppercase tracking-[0.12em] text-accent mb-1.5 font-medium">
+            your Vouch
+          </div>
+          <p className="text-sm text-paper leading-relaxed">{pickReply}</p>
         </div>
       )}
     </main>
