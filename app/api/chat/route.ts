@@ -12,7 +12,16 @@ type Body = {
 };
 
 export async function POST(req: NextRequest) {
-  const body = (await req.json()) as Body;
+  let body: Body;
+  try {
+    body = (await req.json()) as Body;
+  } catch {
+    return new Response("Bad Request: invalid JSON", { status: 400 });
+  }
+
+  if (!body?.persona || typeof body.userMessage !== "string" || !Array.isArray(body.history)) {
+    return new Response("Bad Request: missing persona, userMessage, or history", { status: 400 });
+  }
 
   const messages = [
     ...body.history,
@@ -37,7 +46,9 @@ export async function POST(req: NextRequest) {
         }
         controller.close();
       } catch (err) {
-        controller.error(err);
+        const msg = err instanceof Error ? err.message : "stream error";
+        controller.enqueue(encoder.encode(`\n[stream error: ${msg}]`));
+        controller.close();
       }
     },
   });

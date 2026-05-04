@@ -12,7 +12,16 @@ type Body = {
 };
 
 export async function POST(req: NextRequest) {
-  const body = (await req.json()) as Body;
+  let body: Body;
+  try {
+    body = (await req.json()) as Body;
+  } catch {
+    return NextResponse.json({ error: "invalid JSON" }, { status: 400 });
+  }
+
+  if (!body?.persona || typeof body.pickedCandidateName !== "string" || typeof body.whyAnswer !== "string") {
+    return NextResponse.json({ error: "missing persona, pickedCandidateName, or whyAnswer" }, { status: 400 });
+  }
 
   const system = `You are ${body.persona.name}'s personal AI dating agent. They just picked ${body.pickedCandidateName} from this week's top 3 and gave you a one-line reason for the pick.
 
