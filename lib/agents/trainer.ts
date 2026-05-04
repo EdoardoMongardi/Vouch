@@ -6,7 +6,6 @@ const LIST_FIELDS = new Set<keyof Persona>([
   "redFlags",
   "voiceNotes",
   "pastFailures",
-  "rawTrainingLog",
 ]);
 
 export function applyPersonaUpdate(p: Persona, u: PersonaUpdate): Persona {
